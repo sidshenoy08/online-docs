@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0949c0a4d9df51f80adc5b9bf4a508e56c381d85ba1905f28589f06379e71c24'>;
+  StorageHashBase<'cf68fc648f2209c5bb0a9360e609421115db987cfd0c86e2cbb554221b354631'>;
 export type ExecutionHash =
   ExecutionHashBase<'fe5ab3af394d159fcb37e5f0ffc254ae212d9f8757626be74d690030640570c7'>;
 export type ProfileHash =
@@ -310,6 +310,7 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_Document = {
+    collaborators: FieldOutputTypes['public']['Document']['collaborators'];
     content: FieldOutputTypes['public']['Document']['content'];
     createdAt: FieldOutputTypes['public']['Document']['createdAt'];
     id: FieldOutputTypes['public']['Document']['id'];
@@ -356,6 +357,12 @@ type ContractBase = Omit<
           readonly table: {
             readonly Document: {
               columns: {
+                readonly collaborators: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
                 readonly content: {
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
@@ -476,6 +483,11 @@ type ContractBase = Omit<
         readonly models: {
           readonly Document: {
             readonly fields: {
+              readonly collaborators: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly content: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
@@ -524,6 +536,7 @@ type ContractBase = Omit<
               readonly table: 'Document';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly collaborators: { readonly column: 'collaborators' };
                 readonly content: { readonly column: 'content' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };

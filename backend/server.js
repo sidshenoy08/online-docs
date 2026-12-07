@@ -8,7 +8,7 @@ const mammoth = require("mammoth");
 const { db } = require("./src/prisma/db.ts");
 const authenticateToken = require("./middleware/middleware.js");
 const { login, register, refreshAuthTokens } = require("./auth/auth.js");
-const { fetchDocuments, fetchDocumentContent, updateDocument, saveDocument, deleteDocument } = require("./db-queries/queries.js");
+const { fetchDocuments, fetchDocumentContent, updateDocument, saveDocument, deleteDocument, fetchUsers, shareDocument } = require("./db-queries/queries.js");
 const uploadFile = require("./middleware/fileUpload.js");
 
 
@@ -209,6 +209,29 @@ app.post("/import-doc", authenticateToken, (req, res) => {
       });
     }
   });
+});
+
+app.get("/fetch-users", authenticateToken, async (req, res) => {
+    try {
+        const users = await fetchUsers(req.user.id, db);
+        return res.status(200).json({ users: users, message: "Users fetched successfully!" });
+    } catch (err) {
+        return res.status(500).json({ message: "Internal server error while fetching users!" });
+    }
+});
+
+app.patch("/share-doc", authenticateToken, async (req, res) => {
+    try {
+        const doc = await shareDocument(req.user.id, req.body.id, req.body.collaborators, db);
+
+        if (doc) {
+            return res.status(200).json({ docId: doc.id, message: "Document shared successfully!" });
+        } else {
+            return res.status(404).json({ message: "Document could not be shared!" });
+        }
+    } catch (err) {
+        return res.status(500).json({ message: "Internal server error while sharing document!" });
+    }
 });
 
 app.listen(process.env.PORT, () => {

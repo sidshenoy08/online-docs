@@ -11,6 +11,8 @@ import { DataGrid, useGridApiRef } from '@mui/x-data-grid';
 import IconButton from '@mui/material/IconButton';
 import FileOpenOutlinedIcon from '@mui/icons-material/FileOpenOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import Alert from '@mui/material/Alert';
+import DangerousIcon from '@mui/icons-material/Dangerous';
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Quill from 'quill';
@@ -23,16 +25,19 @@ import { useAuthStore } from '@/app/store/authStore';
 type UserDocument = {
   id: string;
   name: string;
+  userId: number;
   createdAt: Date | string;
   updatedAt: Date | string;
 };
 
 export default function UserHome() {
   const [userDocs, setUserDocs] = useState<UserDocument[]>([]);
+  const [docOwner, setDocOwner] = useState<boolean>(true);
   const apiRef = useGridApiRef();
   const router = useRouter();
 
   const userToken = useAuthStore.getState().accessToken;
+  const userId = useAuthStore.getState().user?.id;
 
   const container = document.createElement('div');
 
@@ -86,6 +91,12 @@ export default function UserHome() {
 
   const deleteDocument = async (event: any, doc: any) => {
     event.stopPropagation();
+
+    if (doc.userId !== userId) {
+      setDocOwner(false);
+      return;
+    }
+
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/delete-doc/${doc.id}`, {
         method: 'DELETE',
@@ -268,16 +279,42 @@ export default function UserHome() {
 
     fetchUserDocs();
   }, []);
-  
+
+  useEffect(() => {
+    if (docOwner) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setDocOwner(true);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [docOwner]);
+
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
+      {!docOwner && (
+        <div className="fixed top-20 left-1/2 z-[1300] w-[90%] max-w-md -translate-x-1/2">
+          <Alert
+            icon={<DangerousIcon fontSize="inherit" />}
+            severity="error"
+            elevation={6}
+            onClose={() => setDocOwner(true)}
+          >
+            You cannot delete this document as you are not the owner!
+          </Alert>
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6 lg:py-10">
 
         {/* Page heading */}
         <div className="mb-8">
+
           <Typography variant="h4" fontWeight={700}>
             My Documents
           </Typography>

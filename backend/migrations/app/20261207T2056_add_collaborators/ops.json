@@ -1,0 +1,132 @@
+[
+  {
+    "id": "column.Document.collaborators",
+    "label": "Add column collaborators to Document",
+    "summary": "Adds column collaborators to table Document",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Document"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"collaborators\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Document",
+          "collaborators"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"collaborators\" on \"Document\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"collaborators\"",
+        "sql": "ALTER TABLE \"public\".\"Document\" ADD COLUMN \"collaborators\" int4[] DEFAULT ('{}') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"collaborators\"",
+        "sql": "ALTER TABLE \"public\".\"Document\" ALTER COLUMN \"collaborators\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"collaborators\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Document",
+          "collaborators"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"collaborators\" on \"Document\""
+        }
+      },
+      {
+        "description": "verify column \"collaborators\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Document",
+          "collaborators",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"collaborators\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "Document",
+          "collaborators"
+        ]
+      },
+      {
+        "description": "verify column \"collaborators\" has type \"integer[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Document",
+          "collaborators",
+          "integer[]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Document.Document_collaborators_elem_not_null_17f87da4",
+    "label": "Add check constraint \"Document_collaborators_elem_not_null_17f87da4\" on \"Document\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "Document_collaborators_elem_not_null_17f87da4",
+        "table": "Document"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Document_collaborators_elem_not_null_17f87da4\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Document_collaborators_elem_not_null_17f87da4",
+          "public",
+          "\"public\".\"Document\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Document_collaborators_elem_not_null_17f87da4\" on \"Document\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"Document_collaborators_elem_not_null_17f87da4\"",
+        "sql": "ALTER TABLE \"public\".\"Document\" ADD CONSTRAINT \"Document_collaborators_elem_not_null_17f87da4\" CHECK (array_position(\"collaborators\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"Document_collaborators_elem_not_null_17f87da4\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "Document_collaborators_elem_not_null_17f87da4",
+          "public",
+          "\"public\".\"Document\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

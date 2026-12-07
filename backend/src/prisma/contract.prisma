@@ -18,5 +18,7 @@ model Document {
   userId  Int
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  collaborators Int[]
+
   @@index([userId])
 }
