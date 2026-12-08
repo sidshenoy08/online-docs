@@ -9,7 +9,7 @@ A full-stack web app for writing, storing, importing and exporting rich-text doc
 - **Document management**: create, open, edit, rename and delete documents from a sortable data grid ("My Documents")
 - **Word import**: upload a `.docx` file (up to 10 MB); the server converts it to HTML with Mammoth and saves it as an editable document
 - **PDF export**: download any document as a PDF from the editor
-- **Per-user isolation**: every document query is scoped to the authenticated user
+- **Document sharing**: each document can be shared with other registered users for collaboration. Collaborators cannot delete the document
 
 ## Tech Stack
 
@@ -52,7 +52,7 @@ online-docs/
 Defined in `backend/src/prisma/contract.prisma`:
 
 - **User**: `id`, `email` (unique), `name`, `password` (scrypt hash), `documents`
-- **Document**: `id` (UUID), `name`, `content` (Quill Delta stored as JSON), `createdAt`, `updatedAt`, `userId` (cascade delete with the user)
+- **Document**: `id` (UUID), `name`, `content` (Quill Delta stored as JSON), `createdAt`, `updatedAt`, `userId` (cascade delete with the user), `collaborators`
 
 ## Getting Started
 
@@ -134,6 +134,8 @@ Routes marked 🔒 require an `Authorization: Bearer <accessToken>` header.
 | PATCH | `/update-doc` 🔒 | Update a document. Body: `{ id, name, content }` |
 | DELETE | `/delete-doc/:docId` 🔒 | Delete a document |
 | POST | `/import-doc` 🔒 | Upload a `.docx` (multipart field `file`) and receive converted HTML |
+| GET | `/fetch-users` 🔒 | List all registered users except the logged-in user user (id, email) |
+| PATCH | `/share-doc` 🔒 | Add or remove collaborators for a document. Body: `{ id, collaborators }` |
 
 ## How It Works
 
@@ -141,12 +143,13 @@ Routes marked 🔒 require an `Authorization: Bearer <accessToken>` header.
 2. **Documents** are stored as Quill Delta JSON, so what you see in the editor round-trips exactly.
 3. **Word import**: the server verifies the ZIP signature, converts the file to HTML with Mammoth, and returns it. The browser converts the HTML to a Quill Delta and saves it through `/save-doc`.
 4. **PDF export** runs entirely in the browser using `quill-to-pdf`.
+5. **Document Sharing**: each document in the database has a list of user ids that act as collaborators. Collaborators can access and edit documents shared with them but cannot delete them.
 
 ## Known Limitations and TODOs
 
 - Login and register error paths are incomplete: the `TODO` comments in `backend/auth/auth.js` mark cases (unknown user, wrong password, duplicate email, malformed header) that currently log instead of returning proper 401/409 responses, and the route handlers in `server.js` do not catch those failures
 - The frontend has no automated tests and the backend `test` script is a placeholder
-- Documents are single-user; there is no sharing or real-time collaboration
+- There is no real-time collaboration or document history
 
 ## Scripts
 
